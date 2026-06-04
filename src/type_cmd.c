@@ -52,6 +52,7 @@ static void exec_type(int_t m, int_t n);
 void exec_T(struct cmd *cmd)
 {
     assert(cmd != NULL);
+    confirm(cmd, NO_NEG_M);
 
     int_t m = 0;
     int_t n = 1;

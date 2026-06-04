@@ -101,8 +101,8 @@ else ifdef gprof                    # Enable use of gprof
 
 else                                # Default if neither gdb nor gprof
 
-	CFLAGS   += -Ofast
-    LINKOPTS += -Ofast -s
+	CFLAGS   += -O3
+    LINKOPTS += -O3
 
 endif
 

@@ -164,12 +164,42 @@ bool append_edit(struct ifile *ifile, bool single)
     int c;
     int next;
     uchar *p = eb.buf + eb.left;
+    uchar *pmax = eb.buf + eb.left + eb.gap; // First byte beyond the gap
     int ndelims = 0;
 
     // Read characters until end of file or end of page
 
     while ((c = fgetc(ifile->fp)) != EOF)
     {
+        // A single iteration may store up to two characters (a CR/LF pair),
+        // so make sure the gap can hold them. If not, commit what we have
+        // already stored and grow the edit buffer before continuing. Note
+        // that end_insert() leaves dot at the start of the gap, so the gap
+        // reposition done by start_insert() is a no-op here.
+
+        if (pmax - p < 2)
+        {
+            uint_t nbytes = (uint_t)(p - (eb.buf + eb.left));
+
+            eb.t.nlines += ndelims;
+            ndelims = 0;
+
+            if (nbytes != 0)
+            {
+                end_insert(nbytes);
+            }
+
+            if (!start_insert((uint_t)2)) // Couldn't grow the edit buffer?
+            {
+                ungetc(c, ifile->fp);   // Yes, so put back unstored character
+
+                return true;            // Say there may be more to read
+            }
+
+            p    = eb.buf + eb.left;
+            pmax = eb.buf + eb.left + eb.gap;
+        }
+
         if (c == LF)
         {
             if (!ifile->LF)             // First LF?
