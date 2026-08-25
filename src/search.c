@@ -554,6 +554,16 @@ bool search_loop(struct search *s)
 {
     assert(s != NULL);                  // Error if no search block
 
+    // If we were asked for no occurrences, then there is nothing to find. We
+    // have to say so here, because the loop below never executes, which leaves
+    // s->text_pos unset, and our callers use it to move dot and to decide how
+    // much text to delete.
+
+    if (s->count <= 0)
+    {
+        return false;
+    }
+
     struct ifile *ifile = &ifiles[istream];
     struct ofile *ofile = &ofiles[ostream];
 
