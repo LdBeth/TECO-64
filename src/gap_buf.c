@@ -912,7 +912,9 @@ uint_t size_edit(uint_t size)
         return 0;
     }
 
-    // We need to temporarily remove the gap before changing buffer size.
+    // We need to remove the gap before changing the buffer size. Note that
+    // this leaves all of the data at the head of the buffer, and the gap is
+    // recalculated below, so there is nothing to put back afterwards.
 
     shift_left(eb.right);               // Remove the gap
 
@@ -924,8 +926,6 @@ uint_t size_edit(uint_t size)
     {
         eb.buf = expand_mem(eb.buf, eb.t.size, size - eb.t.size);
     }
-
-    shift_right(eb.right);              // Restore the gap
 
     eb.t.size = size;
     eb.gap = eb.t.size - (eb.left + eb.right);
