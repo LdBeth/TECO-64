@@ -40,7 +40,6 @@
 #define DEFAULT_MAXLINE        500      ///< Default maximum line length
 
 #define MIN_HEIGHT              10      ///< Minimum no. of rows
-#define MIN_WIDTH               10      ///< Minimum no. of columns
 
 ///  @var    w
 ///  @brief  Variables to read and control scope display.
@@ -371,6 +370,11 @@ static void set_w(int_t m, int_t n)
             break;
 
         case 11:
+            if (m < 0)                  // A negative line length is meaningless
+            {
+                throw(E_ARG);           // m,n:W is out of range
+            }
+
             if (w.maxline != m)
             {
                 w.maxline = m;
@@ -381,6 +385,11 @@ static void set_w(int_t m, int_t n)
             break;
 
         case 12:
+            if (m < 0)                  // Zero means use the default width
+            {
+                throw(E_ARG);           // m,n:W is out of range
+            }
+
             if (w.status != m)
             {
                 w.status = m;

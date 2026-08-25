@@ -419,6 +419,23 @@ static void init_windows(void)
 
     if (f.e4.status)
     {
+        // A width of zero means "as much of the line as is left", which is
+        // what we want by default. Any other width has to leave room for the
+        // command window, whatever the user asked for.
+
+        if (w.status != 0)
+        {
+            if (w.status > d.ncols - MIN_WIDTH)
+            {
+                w.status = d.ncols - MIN_WIDTH;
+            }
+
+            if (w.status < 1)
+            {
+                w.status = 1;
+            }
+        }
+
         width -= (w.status == 0) ? STATUS_WIDTH : w.status;
 
         init_window(&d.status, STATUS, cmd_top, cmd_bot, width, w.status);
