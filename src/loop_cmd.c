@@ -178,6 +178,11 @@ void exec_less(struct cmd *cmd)
 
     if (cmd->n_set && (iter = cmd->n_arg) <= 0)
     {
+        // Note that we don't check ctrl.level against MAX_LOOPS here, as we
+        // do below. This loop isn't really being entered: skip_loop() wants a
+        // non-zero level, decrements it before doing anything else, and never
+        // indexes ctrl.loop[], so nothing is stored and nothing overflows.
+
         ++ctrl.level;
 
         skip_loop();                    // Skip loop if count is <= 0
