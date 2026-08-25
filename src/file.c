@@ -319,9 +319,16 @@ struct ifile *open_input(const char *name, uint stream, bool colon)
 
     // Make canonical form of file name (w/ absolute path)
 
+    const char *unresolved = name;      // Keep the name we were passed
+
     if ((name = make_canonical(name)) == NULL)
     {
-        return NULL;
+        if (colon)
+        {
+            return NULL;
+        }
+
+        throw(E_FNF, unresolved);       // File not found
     }
 
     // Check to see that the file exists
@@ -446,9 +453,16 @@ struct ofile *open_output(const char *name, uint stream, bool colon, int c)
     // now get the canonical form of the name (with absolute path instead
     // of any relative path), and use that to create a memory file.
 
+    const char *unresolved = name;      // Keep the name we were passed
+
     if ((name = make_canonical(name)) == NULL)
     {
-        return NULL;                    // Can't get canonical name?
+        if (colon)
+        {
+            return NULL;                // Can't get canonical name?
+        }
+
+        throw(E_ERR, unresolved);       // General error
     }
 
     ofile->name = alloc_mem((uint_t)strlen(name) + 1);
