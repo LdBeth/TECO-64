@@ -351,7 +351,7 @@ static bool match_str(struct search *s)
 {
     assert(s != NULL);                  // Error if no search block
 
-    if (*s->match_buf == CTRL_N && s->match_len > 0)
+    if (s->match_len > 0 && *s->match_buf == CTRL_N)
     {
         --s->match_len;
         ++s->match_buf;
