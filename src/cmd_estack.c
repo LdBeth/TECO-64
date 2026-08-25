@@ -169,6 +169,8 @@ static INLINE int_t exec_not(int_t a);
 
 static INLINE int_t exec_rem(int_t a, int_t b);
 
+static INLINE int_t exec_shift(int_t a, int_t b, bool left);
+
 static int_t fetch_val(void);
 
 
@@ -281,7 +283,7 @@ void exec_oper(enum x_oper type)
         case X_GE:     n = (a >= b ? -1 : 0);       break;
         case X_GT:     n = (a > b ? -1 : 0);        break;
         case X_LE:     n = (a <= b ? -1 : 0);       break;
-        case X_LSHIFT: n = (int_t)((uint_t)a << b); break;
+        case X_LSHIFT: n = exec_shift(a, b, true);  break;
         case X_LT:     n = (a < b ? -1 : 0);        break;
         case X_MINUS:  n = -a;                      break;
         case X_MUL:    n = a * b;                   break;
@@ -290,7 +292,7 @@ void exec_oper(enum x_oper type)
         case X_OR:     n = a | b;                   break;
         case X_PLUS:   n = a;                       break;
         case X_REM:    n = exec_rem(a, b);          break;
-        case X_RSHIFT: n = (int_t)((uint_t)a >> b); break;
+        case X_RSHIFT: n = exec_shift(a, b, false); break;
         case X_SUB:    n = a - b;                   break;
         case X_XOR:    n = a ^ b;                   break;
 
@@ -355,6 +357,32 @@ static INLINE int_t exec_rem(int_t a, int_t b)
     else
     {
         return a % b;
+    }
+}
+
+
+///
+///  @brief    Do binary shift. Note that shifting by a negative amount, or by
+///            as much as the width of the type, is undefined behavior in C, so
+///            we say that everything has been shifted out.
+///
+///  @returns  Shifted value.
+///
+////////////////////////////////////////////////////////////////////////////////
+
+static INLINE int_t exec_shift(int_t a, int_t b, bool left)
+{
+    if (b < 0 || (uint_t)b >= sizeof(uint_t) * CHAR_BIT)
+    {
+        return 0;
+    }
+    else if (left)
+    {
+        return (int_t)((uint_t)a << b);
+    }
+    else
+    {
+        return (int_t)((uint_t)a >> b);
     }
 }
 
