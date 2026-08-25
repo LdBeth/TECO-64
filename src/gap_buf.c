@@ -307,6 +307,56 @@ void change_dot(int c)
 
 
 ///
+///  @brief    Recalculate the number of lines in the edit buffer, and the
+///            number of the line dot is on. insert_edit(), delete_edit() and
+///            set_dot() only maintain these while display mode is active,
+///            since keeping them up to date costs a scan of everything that
+///            is inserted, deleted, or moved over. So when display mode is
+///            switched on, they have to be worked out from scratch.
+///
+///  @returns  Nothing.
+///
+////////////////////////////////////////////////////////////////////////////////
+
+void count_lines(void)
+{
+    int nlines = 0;
+    int line   = 0;
+
+    for (uint_t i = 0; i < eb.left; ++i) // Count delimiters before the gap
+    {
+        if (isdelim(eb.buf[i]))
+        {
+            ++nlines;
+
+            if ((int_t)i < eb.t.dot)
+            {
+                ++line;
+            }
+        }
+    }
+
+    const uchar *p = eb.buf + eb.left + eb.gap;
+
+    for (uint_t i = 0; i < eb.right; ++i) // And then those after it
+    {
+        if (isdelim(p[i]))
+        {
+            ++nlines;
+
+            if ((int_t)(eb.left + i) < eb.t.dot)
+            {
+                ++line;
+            }
+        }
+    }
+
+    eb.t.nlines = nlines;
+    eb.t.line   = line;
+}
+
+
+///
 ///  @brief    Delete n chars relative to current position.
 ///
 ///  @returns  Nothing.
