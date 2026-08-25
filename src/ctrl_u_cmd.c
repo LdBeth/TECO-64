@@ -106,7 +106,7 @@ bool scan_ctrl_U(struct cmd *cmd)
 
     if (!scan_qreg(cmd))
     {
-        throw(E_IQN, cmd->c1);          // Invalid Q-register name
+        throw(E_IQN, cmd->qname);       // Invalid Q-register name
     }
 
     scan_texts(cmd, 1, ESC);
