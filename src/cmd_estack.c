@@ -315,19 +315,18 @@ void exec_oper(enum x_oper type)
 
 static INLINE int_t exec_not(int_t a)
 {
-    while (x->oper.count != 0)
-    {
-        a = (a != 0) ? 0 : -1;
+    a = (a != 0) ? 0 : -1;              // Negate the operand
 
-        if (x->oper.count != 0 && x->oper.top[-1] == X_NOT)
-        {
-            --x->oper.count;
-            --x->oper.top;
-        }
-        else
-        {
-            break;
-        }
+    // Then collapse any further ! operators still on the stack. Note that the
+    // negation above has to happen whether or not there are any, which is why
+    // it is not part of this loop.
+
+    while (x->oper.count != 0 && x->oper.top[-1] == X_NOT)
+    {
+        --x->oper.count;
+        --x->oper.top;
+
+        a = (a != 0) ? 0 : -1;
     }
 
     return a;
