@@ -926,7 +926,10 @@ static void store_cmd(const char *format, ...)
 
     size = (uint)retval;
 
-    if (cbuf->len + size > cbuf->size)
+    // Note that vsnprintf() needs a byte for the terminating NUL, so the
+    // string only fit if it was shorter than the room we had.
+
+    if (cbuf->len + size >= cbuf->size)
     {
         quit(option_limit);
     }
