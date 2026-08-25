@@ -85,7 +85,7 @@ void exec_P(struct cmd *cmd)
             throw(E_POP, "P");          // Pointer off page
         }
 
-        if (start > end)
+        if (cmd->m_arg > cmd->n_arg)    // Are the arguments reversed?
         {
             start = cmd->n_arg;
             end   = cmd->m_arg;
