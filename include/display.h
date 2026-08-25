@@ -35,6 +35,8 @@
 
 #define STATUS_HEIGHT        5      ///< Min. height for status window
 
+#define MIN_WIDTH           10      ///< Minimum no. of columns
+
 ///  @struct  tchar
 ///  @brief   Terminal characteristics flag.
 
