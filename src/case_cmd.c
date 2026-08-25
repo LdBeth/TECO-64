@@ -156,10 +156,8 @@ static void exec_case(struct cmd *cmd, bool lower)
         {
             change_dot(toupper(c));
         }
-        else
-        {
-            set_dot(t->dot + 1);
-        }
+
+        set_dot(t->dot + 1);            // change_dot() doesn't move dot
     }
 
     set_dot(saved_dot);
