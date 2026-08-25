@@ -343,6 +343,11 @@ bool read_memory(char *p, uint len)
                     p[--len] = NUL;
                 }
             }
+            else                        // Nothing read, so nothing to return
+            {
+                *p  = NUL;
+                len = 0;
+            }
 
             fclose(fp);
 
