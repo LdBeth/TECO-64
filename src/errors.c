@@ -286,7 +286,7 @@ static void print_error(
 
 void print_verbose(int error)
 {
-    if (error <= 0 || (uint)error > countof(errhelp) || errhelp[error] == NULL)
+    if (error <= 0 || (uint)error >= countof(errhelp) || errhelp[error] == NULL)
     {
         return;
     }
@@ -305,7 +305,10 @@ void print_verbose(int error)
     char *token = strtok_r(help, " ", &saveptr);
     int pos = tprint("    ");
 
-    do
+    // Note that strtok_r() returns NULL if there was nothing but separators,
+    // so we have to check for that before dereferencing the first token.
+
+    while (token != NULL)
     {
         if (pos + (int)strlen(token) >= width)
         {
@@ -316,7 +319,8 @@ void print_verbose(int error)
 
         pos += tprint(" %s", token);
 
-    } while ((token = strtok_r(NULL, " ", &saveptr)) != NULL);
+        token = strtok_r(NULL, " ", &saveptr);
+    }
 
     type_newline();
 }
@@ -440,7 +444,7 @@ noreturn void (throw)(int error, ...)
             break;
 
         default:
-            if ((uint)error > countof(errlist))
+            if ((uint)error >= countof(errlist))
             {
                 error = E_NUL;
             }
