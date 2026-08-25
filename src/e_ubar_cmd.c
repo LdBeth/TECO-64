@@ -64,7 +64,7 @@ void exec_E_under(struct cmd *cmd)
     {
         s.type       = SEARCH_E;
         s.search     = search_backward;
-        s.count      = -cmd->n_arg;
+        s.count      = negate_count(cmd->n_arg);
         s.text_start = -1;              // Start at previous character
         s.text_end   = -t->dot;
     }

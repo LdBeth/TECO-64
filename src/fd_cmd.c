@@ -66,7 +66,7 @@ void exec_FD(struct cmd *cmd)
     if (cmd->n_arg < 0)
     {
         s.search     = search_backward;
-        s.count      = -cmd->n_arg;
+        s.count      = negate_count(cmd->n_arg);
         s.text_start = -1;              // Start at previous character
         s.text_end   = -t->dot;
     }

@@ -57,6 +57,21 @@ struct search
     const char *match_buf;              ///< Next character to match
 };
 
+///
+///  @brief    Negate a search count. Note that the most negative value has no
+///            positive counterpart, so we use the largest count we can
+///            represent instead; either way the search runs out of buffer long
+///            before it runs out of iterations.
+///
+///  @returns  Positive iteration count.
+///
+
+static inline int_t negate_count(int_t n)
+{
+    return (n == INT_T_MIN) ? INT_T_MAX : -n;
+}
+
+
 // Global variables
 
 extern tstring last_search;
