@@ -80,7 +80,12 @@ void build_search(const char *src, uint_t len)
     last_search.data = alloc_mem(tmp.len + 1);
     last_search.len = tmp.len;
 
-    strcpy(last_search.data, tmp.data);
+    // Note that we can't use strcpy() here, because a search string is a
+    // counted string, and may legitimately contain NUL characters.
+
+    memcpy(last_search.data, tmp.data, (size_t)tmp.len);
+
+    last_search.data[tmp.len] = NUL;
 }
 
 
