@@ -231,7 +231,10 @@ static int_t lines_after(void)
     {
         int_t nlines = 0;
 
-        for (int_t pos = 0; pos < t->Z; ++pos)
+        // Note that read_edit() takes a position relative to dot, so the
+        // characters after dot are the ones from 0 to Z - dot.
+
+        for (int_t pos = 0; pos < t->Z - t->dot; ++pos)
         {
             int c = read_edit(pos);
 
