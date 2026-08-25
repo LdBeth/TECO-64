@@ -286,7 +286,7 @@ void store_cbuf(int c)
     assert(cbuf != NULL);               // Verify command string
     assert(cbuf->data != NULL);         // Verify command buffer
 
-    if (cbuf->len == cbuf->size)        // Has buffer filled up?
+    if (cbuf->len + 1 >= cbuf->size)    // Has buffer filled up?
     {
         assert(cbuf->size != 0);        // Verify non-zero size
 

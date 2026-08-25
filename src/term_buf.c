@@ -244,7 +244,7 @@ void store_tbuf(int c)
 
     assert(term_buf.data != NULL);      // Error if no buffer in block
 
-    if (term_buf.len == term_buf.size)  // Has buffer filled up?
+    if (term_buf.len + 1 >= term_buf.size) // Has buffer filled up?
     {
         assert(term_buf.size != 0);     // Error if no data
 
