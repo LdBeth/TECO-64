@@ -75,6 +75,8 @@ static struct page_table ptable[] =
 
 static void copy_page(struct page *page);
 
+static char *find_ff(char *buf, uint_t size);
+
 static void link_page(struct page *page);
 
 static struct page *make_page(int_t start, int_t end, bool ff);
@@ -110,7 +112,7 @@ static void copy_page(struct page *page)
     uint_t nbytes = page->size;         // No. of bytes to copy to edit buffer
     char *p;
 
-    if (!f.e3.nopage && (p = strrchr(page->addr, '\f')) != NULL)
+    if (!f.e3.nopage && (p = find_ff(page->addr, page->size)) != NULL)
     {
         split       = true;
         *p++        = NUL;              // Make sure we don't match next time
@@ -141,6 +143,31 @@ static void copy_page(struct page *page)
         free_mem(&page->addr);
         free_mem(&page);
     }
+}
+
+
+///
+///  @brief    Find last form feed in a page. We can't use strrchr() here,
+///            because a page is not NUL-terminated, and may legitimately
+///            contain NUL characters, since TECO can edit binary files.
+///
+///  @returns  Pointer to last form feed, or NULL if there is none.
+///
+////////////////////////////////////////////////////////////////////////////////
+
+static char *find_ff(char *buf, uint_t size)
+{
+    assert(buf != NULL);                // Error if no page data
+
+    while (size-- > 0)
+    {
+        if (buf[size] == FF)
+        {
+            return buf + size;
+        }
+    }
+
+    return NULL;
 }
 
 
