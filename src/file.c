@@ -477,7 +477,9 @@ struct ofile *open_output(const char *name, uint stream, bool colon, int c)
 ///  @brief    Read data from indirect command file, storing it in the text
 ///            buffer provided by the user. If the pointer to the data is NULL,
 ///            then we will allocate space for the data (which is then the
-///            responsibility of the caller to deallocate).
+///            responsibility of the caller to deallocate). If it is not NULL,
+///            then the buffer belongs to the caller, and may not even be on
+///            the heap, so we must not free it.
 ///
 ///  @returns  Nothing.
 ///
@@ -492,14 +494,21 @@ void read_command(struct ifile *ifile, uint stream, tbuffer *text)
 
     if (text->size != 0)
     {
+        bool ours = false;              // Assume buffer belongs to caller
+
         if (text->data == NULL)         // Do we need to allocate memory?
         {
             text->data = alloc_mem(text->size);
+            ours = true;
         }
 
         if (fread(text->data, 1uL, (ulong)text->size, ifile->fp) != text->size)
         {
-            free_mem(&text->data);
+            if (ours)                   // Only free what we allocated
+            {
+                free_mem(&text->data);
+            }
+
             close_input(stream);
 
             throw(E_ERR, ifile->name);  // General error
