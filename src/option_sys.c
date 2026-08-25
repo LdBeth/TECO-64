@@ -613,7 +613,7 @@ static void parse_options(
             case OPT_initialize:   teco_init        = optarg;     break;
             case OPT_nocreate:     options.create   = false;      break;
             case OPT_noinitialize: teco_init        = NULL;       break;
-            case OPT_nomemory:     teco_memory      = false;      break;
+            case OPT_nomemory:     teco_memory      = NULL;       break;
             case OPT_noread_only:  options.readonly = false;      break;
             case OPT_practice:     options.practice = true;       break; // (Hidden)
             case OPT_read_only:    options.readonly = true;       break;
