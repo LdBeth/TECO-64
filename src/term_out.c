@@ -406,26 +406,45 @@ int tprint(
     assert(format != NULL);             // Error if no format
 
     char buf[KB + 1];                   // Allow 1 KB for string
+    char *p = buf;                      // Assume that will be enough
 
     va_list argptr;
+    va_list saved;
+
     va_start(argptr, format);
+    va_copy(saved, argptr);
+
     int nbytes = vsnprintf(buf, sizeof(buf), format, argptr);
 
     va_end(argptr);
 
-    assert((uint_t)(uint)nbytes <= KB); // Sanity check
+    // vsnprintf() returns the length it would have produced, so anything that
+    // does not fit in our buffer has to be formatted again in one big enough.
+    // We can't just print what we have, because the loop below would then read
+    // past the end of the buffer.
 
-    if (nbytes != 0)
+    if (nbytes >= (int)sizeof(buf))     // Was our string truncated?
     {
-        for (int i = 0; i < nbytes; ++i)
-        {
-            if (buf[i] == LF)
-            {
-                term_type(CR);
-            }
+        p = alloc_mem((uint_t)nbytes + 1);
 
-            term_type(buf[i]);
+        (void)vsnprintf(p, (size_t)nbytes + 1, format, saved);
+    }
+
+    va_end(saved);
+
+    for (int i = 0; i < nbytes; ++i)
+    {
+        if (p[i] == LF)
+        {
+            term_type(CR);
         }
+
+        term_type(p[i]);
+    }
+
+    if (p != buf)
+    {
+        free_mem(&p);
     }
 
     return nbytes;
