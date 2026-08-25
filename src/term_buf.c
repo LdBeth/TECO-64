@@ -197,6 +197,11 @@ void reset_tbuf(void)
 {
     term_buf.pos = 0;
     term_buf.len = 0;
+
+    if (term_buf.data != NULL)          // Don't leave the old command behind
+    {
+        term_buf.data[0] = NUL;         //  for check_help() to find
+    }
 }
 
 
@@ -213,13 +218,15 @@ uint_t start_tbuf(void)
 
     while (i > 0)
     {
-        // Back up on line until we find a line terminator.
+        // Back up on line until we find a line terminator. Note that we look
+        // at data[i - 1], since data[len] is the terminating NUL rather than
+        // part of the command, and data[0] has to be examined too.
 
-        int c = term_buf.data[i];
+        int c = term_buf.data[i - 1];
 
         if (isdelim(c))
         {
-            return i + 1;
+            return i;
         }
 
         --i;
