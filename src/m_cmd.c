@@ -86,10 +86,17 @@ void exec_M(struct cmd *cmd)
 
     assert(qreg != NULL);               // Error if no Q-register
 
-    // Nothing to do if macro is empty
+    // Nothing to do if macro is empty, other than to pass any numeric
+    // argument through to the next command, which is what executing a macro
+    // that contains no commands does.
 
     if (qreg->text.len == 0)
     {
+        if (cmd->n_set)
+        {
+            cmd->keep = true;           // Say we need to retain m & n args.
+        }
+
         return;
     }
 
