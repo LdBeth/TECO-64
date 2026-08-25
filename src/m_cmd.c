@@ -26,6 +26,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "teco.h"
 #include "cmdbuf.h"
@@ -39,6 +40,12 @@
 #define MACRO_MAX   64                  ///< Maximum macro depth
 
 static uint macro_depth = 0;            ///< Current macro depth
+
+///  Copies of the Q-register text for the macros currently being executed,
+///  indexed by macro depth. We need one slot more than MACRO_MAX, because
+///  exec_M() makes its copy before exec_macro() enforces the depth limit.
+
+static char *macro_text[MACRO_MAX + 1];
 
 
 ///
@@ -94,9 +101,19 @@ void exec_M(struct cmd *cmd)
     }
 
     // We make a private copy of the Q-register, since some of the structure
-    // members can get modified while processing the macro (esp. len).
+    // members can get modified while processing the macro (esp. len). This
+    // has to include the text itself, and not just the tbuffer, because a
+    // macro is allowed to store into the very Q-register it is executing:
+    // store_qtext(), store_qchr() and delete_qtext() all free the text, and
+    // append_qchr() can reallocate it, any of which would otherwise leave us
+    // executing freed memory.
 
     tbuffer macro = qreg->text;
+
+    macro.size = macro.len;
+    macro.data = macro_text[macro_depth] = alloc_mem(macro.size);
+
+    memcpy(macro.data, qreg->text.data, (size_t)macro.len);
 
     if (cmd->colon || cmd->qlocal)      // :Mq or using local Q-register?
     {
@@ -110,6 +127,8 @@ void exec_M(struct cmd *cmd)
 
         pop_qlocal();
     }
+
+    free_mem(&macro_text[macro_depth]);
 }
 
 
@@ -210,6 +229,13 @@ void exec_macro(tbuffer *macro, struct cmd *cmd)
 
 void reset_macro(void)
 {
+    // Free any macro text copies left behind by an error or a CTRL/C.
+
+    for (uint i = 0; i < countof(macro_text); ++i)
+    {
+        free_mem(&macro_text[i]);
+    }
+
     macro_depth = 0;
 }
 
