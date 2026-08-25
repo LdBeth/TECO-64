@@ -290,16 +290,15 @@ void store_cbuf(int c)
     {
         assert(cbuf->size != 0);        // Verify non-zero size
 
-        // Round up size to a multiple of 1 KB
+        // Grow the buffer to the next multiple of 1 KB above its current
+        // size. Note that expand_mem() has to be given the size the block
+        // really has, and not the rounded up one, since it uses that to find
+        // the memory it needs to initialize.
 
-        cbuf->size += KB - 1;
-        cbuf->size /= KB;
-        cbuf->size *= KB;
+        uint_t newsize = ((cbuf->size + KB) / KB) * KB;
 
-        char *newbuf = expand_mem(cbuf->data, cbuf->size, KB);
-
-        cbuf->size += KB;
-        cbuf->data = newbuf;
+        cbuf->data = expand_mem(cbuf->data, cbuf->size, newsize - cbuf->size);
+        cbuf->size = newsize;
     }
 
     cbuf->data[cbuf->len++] = (char)c;
