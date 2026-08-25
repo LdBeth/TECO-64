@@ -26,6 +26,7 @@
 
 #include <assert.h>
 #include <ctype.h>
+#include <limits.h>                 //lint !e451
 
 #include "teco.h"
 #include "cmdbuf.h"
@@ -194,6 +195,12 @@ void exec_if(struct cmd *cmd)
 
     int c = (int)cmd->n_arg;
 
+    // The <ctype.h> functions used below require an argument that is
+    // representable as an unsigned char (or EOF), but a conditional can be
+    // given any value at all, so we have to range check it ourselves.
+
+    bool ischr = ((uint)c <= UCHAR_MAX);
+
     ++ctrl.depth;                       // Increase conditional depth
 
     reset_x();                          // Reset expression stack
@@ -202,7 +209,7 @@ void exec_if(struct cmd *cmd)
     {
         case 'A':                       // Test for alphabetic
         case 'a':                       // Test for alphabetic
-            if (isalpha(c))
+            if (ischr && isalpha(c))
             {
                 return;
             }
@@ -210,7 +217,7 @@ void exec_if(struct cmd *cmd)
 
         case 'C':                       // Test for symbol constituent
         case 'c':                       // Test for symbol constituent
-            if (isalnum(c) || c == '.' || c == '_' || c == '$')
+            if ((ischr && isalnum(c)) || c == '.' || c == '_' || c == '$')
             {
                 return;
             }
@@ -218,7 +225,7 @@ void exec_if(struct cmd *cmd)
 
         case 'D':                       // Test for numeric
         case 'd':                       // Test for numeric
-            if (isdigit(c))
+            if (ischr && isdigit(c))
             {
                 return;
             }
@@ -269,7 +276,7 @@ void exec_if(struct cmd *cmd)
 
         case 'R':                       // Test for alphanumeric
         case 'r':                       // Test for alphanumeric
-            if (isalnum(c))
+            if (ischr && isalnum(c))
             {
                 return;
             }
@@ -277,7 +284,7 @@ void exec_if(struct cmd *cmd)
 
         case 'V':                       // Test for lower case
         case 'v':                       // Test for lower case
-            if (islower(c))
+            if (ischr && islower(c))
             {
                 return;
             }
@@ -285,7 +292,7 @@ void exec_if(struct cmd *cmd)
 
         case 'W':                       // Test for upper case
         case 'w':                       // Test for upper case
-            if (isupper(c))
+            if (ischr && isupper(c))
             {
                 return;
             }
