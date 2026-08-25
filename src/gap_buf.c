@@ -243,12 +243,10 @@ bool append_edit(struct ifile *ifile, bool single)
         }
         else if (c == FF && !f.e3.nopage)
         {
-            ++ndelims;
-
             f.ctrl_e = true;            // Flag FF, but don't store it
 
-            break;
-        }
+            break;                      // Note that we don't count it as a
+        }                               //  delimiter, since it isn't stored
         else if (c == NUL && !f.e3.keepNUL)
         {
             continue;
