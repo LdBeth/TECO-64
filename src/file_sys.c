@@ -47,6 +47,8 @@ static glob_t pglob;                    ///< Saved list of wildcard files
 
 static char **next_file;                ///< Next file in pglob
 
+static bool wild_glob = false;          ///< true if pglob holds a match list
+
 // Local functions
 
 static struct ifile *find_file(const char *name, uint stream, const char *type);
@@ -415,6 +417,26 @@ void rename_output(struct ofile *ofile)
 
 
 ///
+///  @brief    Discard any stored list of wildcard matches.
+///
+///  @returns  Nothing.
+///
+////////////////////////////////////////////////////////////////////////////////
+
+void reset_wild(void)
+{
+    if (wild_glob)
+    {
+        globfree(&pglob);
+
+        wild_glob = false;
+    }
+
+    next_file = NULL;
+}
+
+
+///
 ///  @brief    Set wildcard filename buffer.
 ///
 ///  @returns  true if we found a match, else false.
@@ -424,6 +446,12 @@ void rename_output(struct ofile *ofile)
 bool set_wild(const char *filename)
 {
     int flags;
+
+    // Discard the results of any previous wildcard lookup. We can't do this
+    // when we finish with them, because get_wild() hands them back one file
+    // at a time, so we do it before starting the next lookup.
+
+    reset_wild();
 
 #if     defined(__GNUC__)
 
@@ -438,6 +466,7 @@ bool set_wild(const char *filename)
     switch (glob(filename, flags, NULL, &pglob))
     {
         case 0:                         // Success
+            wild_glob = true;
             next_file = &pglob.gl_pathv[0];
 
             return true;

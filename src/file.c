@@ -140,6 +140,8 @@ void exit_files(void)
     }
 
     istream = IFILE_PRIMARY;
+
+    reset_wild();                       // Free any list of wildcard matches
 }
 
 
