@@ -46,6 +46,19 @@ static tbuffer ei_secondary;            ///< Secondary EI command buffer
 
 static tbuffer *ei_command = NULL;      ///< Current EI command buffer
 
+///  @struct  ei_macro
+///  @brief   An indirect command file being executed as a macro. exec_EI() can
+///           nest, and both read_command() and exec_macro() can throw, so the
+///           buffers are kept on a list that reset_indirect() can clean up.
+
+struct ei_macro
+{
+    struct ei_macro *next;              ///< Next buffer on list
+    tbuffer text;                       ///< Command file data
+};
+
+static struct ei_macro *ei_list = NULL; ///< Command files being executed
+
 
 ///
 ///  @brief    Execute EI command: read TECO indirect command file. This can be
@@ -98,21 +111,35 @@ void exec_EI(struct cmd *cmd)
 
             if ((ifile = open_command(name, stream, cmd->colon, &size)) != NULL)
             {
-                char ei_data[size + 1];
-                tbuffer ei_macro =
-                    { .len = 0, .pos = 0, .size = size, .data = ei_data };
+                // Note that we read the command file into memory obtained
+                // from the heap, and not into a variable-length array, since
+                // its size is that of a file chosen by the user.
 
-                read_command(ifile, stream, &ei_macro);
+                struct ei_macro *macro = alloc_mem((uint_t)sizeof(*macro));
+
+                macro->next      = ei_list;
+                macro->text.len  = 0;
+                macro->text.pos  = 0;
+                macro->text.size = size;
+                macro->text.data = NULL; // read_command() allocates it
+                ei_list          = macro;
+
+                read_command(ifile, stream, &macro->text);
 
                 if (cmd->colon)
                 {
                     store_val(SUCCESS);
                 }
 
-                if (ei_macro.size != 0)
+                if (macro->text.size != 0)
                 {
-                    exec_macro(&ei_macro, cmd);
+                    exec_macro(&macro->text, cmd);
                 }
+
+                ei_list = macro->next;
+
+                free_mem(&macro->text.data);
+                free_mem(&macro);
 
                 return;
             }
@@ -200,6 +227,16 @@ bool read_EI(void)
 
 void reset_indirect(void)
 {
+    struct ei_macro *macro;
+
+    while ((macro = ei_list) != NULL) // Free any command files still executing
+    {
+        ei_list = macro->next;
+
+        free_mem(&macro->text.data);
+        free_mem(&macro);
+    }
+
     free_mem(&ei_primary.data);
     free_mem(&ei_secondary.data);
 
