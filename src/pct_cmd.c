@@ -47,6 +47,11 @@ void exec_percent(struct cmd *cmd)
 {
     assert(cmd != NULL);
 
+    if (cmd->colon && !f.e1.percent)    // :%q, but is it allowed?
+    {
+        throw(E_EXT);                   // Extended feature not enabled
+    }
+
     cmd->n_arg += get_qnum(cmd->qindex);
 
     store_qnum(cmd->qindex, cmd->n_arg);
@@ -54,10 +59,6 @@ void exec_percent(struct cmd *cmd)
     if (!cmd->colon)
     {
         store_val(cmd->n_arg);
-    }
-    else if (!f.e1.percent)             // :%q, but is it allowed?
-    {
-        throw(E_EXT);                   // Extended feature not enabled
     }
 }
 
