@@ -296,6 +296,7 @@ static void exit_teco(void)
     exit_files();                       // Close any open files
 
     reset_indirect();                   // Deallocate memory for EI commands
+    reset_macro();                      // Deallocate memory for macros
     reset_search();                     // Deallocate memory for last search
 
     exit_map();                         // Deallocate memory for map commands
