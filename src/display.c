@@ -277,6 +277,8 @@ void init_dpy(void)
     {
         f.e0.display = true;
 
+        count_lines();                  // Line counts weren't kept up to date
+
         reset_term();                   // Reset if display mode support
 
         // Note that initscr() will print an error message and exit if it

@@ -62,6 +62,8 @@ extern void change_dot(int c);
 
 //  Delete nbytes at dot. Argument can be positive or negative.
 
+extern void count_lines(void);
+
 extern void delete_edit(int_t nbytes);
 
 //  Initialize edit buffer.
