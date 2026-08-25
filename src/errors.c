@@ -80,47 +80,65 @@ static void convert(char *buf, uint bufsize, const char *err_str, uint len)
 {
     assert(buf != NULL);
     assert(err_str != NULL);
+    assert(bufsize != 0);
 
-    while (bufsize-- > 0 && len-- > 0)
+    // A single character can expand to as many as five (e.g., <ESC>), so we
+    // format each one separately, and stop as soon as the next one would not
+    // fit. Note that we reserve a byte for the terminating NUL.
+
+    const char *end = buf + bufsize - 1; // Last byte we may write to
+
+    while (buf < end && len-- > 0)
     {
+        char chr[8];                    // Big enough for longest expansion
+        int nbytes;
         int c = *err_str++;
 
         if (isprint(c))                 // Printable character?
         {
-            *buf++ = (char)c;
+            nbytes = sprintf(chr, "%c", c);
         }
         else if (c == TAB)
         {
-            buf += sprintf(buf, "%s", "<TAB>");
+            nbytes = sprintf(chr, "%s", "<TAB>");
         }
         else if (c == LF)
         {
-            buf += sprintf(buf, "<LF>");
+            nbytes = sprintf(chr, "<LF>");
         }
         else if (c == VT)
         {
-            buf += sprintf(buf, "<VT>");
+            nbytes = sprintf(chr, "<VT>");
         }
         else if (c == FF)
         {
-            buf += sprintf(buf, "<FF>");
+            nbytes = sprintf(chr, "<FF>");
         }
         else if (c == CR)
         {
-            buf += sprintf(buf, "<CR>");
+            nbytes = sprintf(chr, "<CR>");
         }
         else if (c == ESC)
         {
-            buf += sprintf(buf, "<ESC>");
+            nbytes = sprintf(chr, "<ESC>");
         }
         else if (c >= DEL)              // DEL or 8-bit character?
         {
-            buf += sprintf(buf, "[%02x]", c);
+            nbytes = sprintf(chr, "[%02x]", c);
         }
         else
         {
-            buf += sprintf(buf, "<^%c>", c + 'A' - 1);
+            nbytes = sprintf(chr, "<^%c>", c + 'A' - 1);
         }
+
+        if (nbytes > end - buf)         // Will the expansion fit?
+        {
+            break;                      // No, so truncate the string here
+        }
+
+        memcpy(buf, chr, (size_t)nbytes);
+
+        buf += nbytes;
     }
 
     *buf = NUL;
