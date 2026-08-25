@@ -58,6 +58,9 @@
 typedef long int_t;                 ///< Size of m and n arguments
 typedef size_t uint_t;              ///< Use largest possible unsigned int
 
+#define INT_T_MIN   LONG_MIN        ///< Most negative value for int_t
+#define INT_T_MAX   LONG_MAX        ///< Most positive value for int_t
+
 #define KB  (1024uL)                ///< No. of bytes in a kilobyte
 #define MB  (KB * KB)               ///< No. of bytes in a megabyte
 #define GB  (MB * KB)               ///< No. of bytes in a gigabyte
@@ -66,6 +69,9 @@ typedef size_t uint_t;              ///< Use largest possible unsigned int
 
 typedef int int_t;                  ///< Size of m and n arguments
 typedef unsigned int uint_t;        ///< Use regular unsigned int
+
+#define INT_T_MIN   INT_MIN         ///< Most negative value for int_t
+#define INT_T_MAX   INT_MAX         ///< Most positive value for int_t
 
 #define KB  (1024u)                 ///< No. of bytes in a kilobyte
 #define MB  (KB * KB)               ///< No. of bytes in a megabyte

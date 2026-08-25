@@ -101,7 +101,7 @@ static void exec_search(struct cmd *cmd, bool replace)
     {
         s.type       = SEARCH_U;
         s.search     = search_backward;
-        s.count      = -cmd->n_arg;
+        s.count      = negate_count(cmd->n_arg);
         s.text_start = -1;              // Start at previous character
         s.text_end   = -t->dot;
     }
