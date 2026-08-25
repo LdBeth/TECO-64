@@ -82,6 +82,8 @@ void exec_EZ(struct cmd *cmd)
         throw(E_ERR, syscmd);           // General error
     }
 
+    free_mem(&ez.data);                 // Discard output of any previous EZ
+
     ez.len = EZ_SIZE;
     ez.data = alloc_mem(ez.len);
 
@@ -89,16 +91,29 @@ void exec_EZ(struct cmd *cmd)
 
     while ((size = fread(ez.data + pos, 1uL, (size_t)EZ_SIZE, fp)) > 0)
     {
-        if (size + pos == ez.len)
+        pos += (uint_t)size;
+
+        if (pos + EZ_SIZE > ez.len)     // Room left for another full read?
         {
             ez.data = expand_mem(ez.data, ez.len, EZ_SIZE);
             ez.len += EZ_SIZE;
         }
-
-        pos += (uint_t)size;
     }
 
-    if (ferror(fp) || pclose(fp) == -1)
+    ez.len = pos;                       // Length = total bytes read
+
+    // Note that we have to ask about the error before closing the pipe, but
+    // that we must close it either way, or we leak the stream and leave the
+    // child process unreaped.
+
+    bool error = (ferror(fp) != 0);
+
+    if (pclose(fp) == -1)
+    {
+        error = true;
+    }
+
+    if (error)
     {
         if (cmd->colon)
         {
@@ -109,8 +124,6 @@ void exec_EZ(struct cmd *cmd)
 
         throw(E_ERR, syscmd);           // General error
     }
-
-    ez.len = pos;                       // Length = total bytes read
 
     if (cmd->colon)
     {
