@@ -519,7 +519,12 @@ static void write_page(FILE *fp, struct page *page)
         *p++ = FF;
     }
 
-    fwrite(dst, (ulong)nbytes, 1uL, fp);
+    // Write out what we actually produced, not what we allocated room for.
+    // copy_page() can reduce page->size when it splits a page at a form feed,
+    // but page->cr still counts the CRs needed for the whole of the original
+    // page, so nbytes is an upper bound rather than an exact count.
+
+    fwrite(dst, (ulong)(p - dst), 1uL, fp);
 
     free_mem(&dst);
     free_mem(&page->addr);
