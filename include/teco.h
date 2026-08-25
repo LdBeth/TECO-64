@@ -58,6 +58,10 @@
 typedef long int_t;                 ///< Size of m and n arguments
 typedef size_t uint_t;              ///< Use largest possible unsigned int
 
+#define FORMAT_DEC  "%ld"           ///< Decimal format for an int_t
+#define FORMAT_HEX  "%lx"           ///< Hexadecimal format for an int_t
+#define FORMAT_OCT  "%lo"           ///< Octal format for an int_t
+
 #define KB  (1024uL)                ///< No. of bytes in a kilobyte
 #define MB  (KB * KB)               ///< No. of bytes in a megabyte
 #define GB  (MB * KB)               ///< No. of bytes in a gigabyte
@@ -66,6 +70,10 @@ typedef size_t uint_t;              ///< Use largest possible unsigned int
 
 typedef int int_t;                  ///< Size of m and n arguments
 typedef unsigned int uint_t;        ///< Use regular unsigned int
+
+#define FORMAT_DEC  "%d"            ///< Decimal format for an int_t
+#define FORMAT_HEX  "%x"            ///< Hexadecimal format for an int_t
+#define FORMAT_OCT  "%o"            ///< Octal format for an int_t
 
 #define KB  (1024u)                 ///< No. of bytes in a kilobyte
 #define MB  (KB * KB)               ///< No. of bytes in a megabyte

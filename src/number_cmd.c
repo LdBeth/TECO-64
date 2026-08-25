@@ -61,15 +61,15 @@ void exec_back(struct cmd *cmd)
     if (cmd->n_set)                     // n\`?
     {
         char string[MAX_DIGITS + 1];
-        const char *format = "%d";
+        const char *format = FORMAT_DEC;
 
         if (f.radix == 8)
         {
-            format = "%o";
+            format = FORMAT_OCT;
         }
         else if (f.radix == 16)
         {
-            format = "%x";
+            format = FORMAT_HEX;
         }
 
         int nbytes = snprintf(string, sizeof(string), format, cmd->n_arg);
