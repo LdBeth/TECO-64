@@ -157,7 +157,7 @@ tstring build_string(const char *src, uint_t len)
                     {
                         uint_t nbytes = (uint_t)strlen(last_file);
 
-                        if ((uint_t)(uint)(next - string) + nbytes == BUILD_MAX)
+                        if ((uint_t)(uint)(next - string) + nbytes >= BUILD_MAX)
                         {
                             throw(E_MAX); // Internal program limit reached
                         }
@@ -187,7 +187,7 @@ tstring build_string(const char *src, uint_t len)
                     {
                         uint_t nbytes = qreg->text.len;
 
-                        if ((uint_t)(uint)(next - string) + nbytes == BUILD_MAX)
+                        if ((uint_t)(uint)(next - string) + nbytes >= BUILD_MAX)
                         {
                             throw(E_MAX); // Internal program limit reached
                         }
@@ -341,7 +341,7 @@ static int getc_src(const char *src, uint_t len, int error)
 
 static char putc_dest(uint_t pos, int c)
 {
-    if (pos == BUILD_MAX - 1)
+    if (pos >= BUILD_MAX - 1)
     {
         throw(E_MAX);
     }
