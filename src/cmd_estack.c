@@ -223,6 +223,10 @@ static INLINE int_t exec_div(int_t a, int_t b)
 
         return 0;
     }
+    else if (a == INT_T_MIN && b == -1) // Would the quotient overflow?
+    {
+        return a;                       // Yes, so wrap around like the rest
+    }                                   //  of our arithmetic does
     else
     {
         return a / b;
@@ -351,6 +355,10 @@ static INLINE int_t exec_rem(int_t a, int_t b)
         }
 
         return 0;
+    }
+    else if (a == INT_T_MIN && b == -1) // Would the division overflow?
+    {
+        return 0;                       // Yes, but the remainder is still 0
     }
     else
     {
