@@ -99,6 +99,16 @@ static bool check_format(const char *format)
 
         while (!isalpha(c))
         {
+            // A '*' takes the field width from an argument of its own, and a
+            // '$' ends a positional specifier which selects some other
+            // argument. Either would make printf() use an argument that we
+            // have not passed it, so neither can be treated as just a flag.
+
+            if (c == '*' || c == '$')
+            {
+                return false;
+            }
+
             if ((c = *format++) == NUL || !isprint(c))
             {
                 return false;
