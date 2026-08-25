@@ -314,6 +314,6 @@ static void unmap_key(uint key)
 {
     free_mem(&keys[key].macro);
 
-    keys[key].qname  = false;
+    keys[key].qname  = NUL;
     keys[key].qlocal = false;
 }
