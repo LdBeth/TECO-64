@@ -29,6 +29,8 @@
 
 #include "teco.h"
 #include "ascii.h"
+#include "editbuf.h"
+#include "eflags.h"
 #include "page.h"
 
 
@@ -43,10 +45,8 @@ bool page_forward(FILE *fp, int_t start, int_t end, bool ff)
 {
     assert(fp != NULL);                 // Error if no file block
 
-    struct page page;
+    uint_t size = 0;                    // No. of bytes in output page
     int last = NUL;
-
-    page.size = 0;                      // No. of bytes in output page
 
     // First pass - calculate how many characters we'll need to output
 
@@ -63,26 +63,27 @@ bool page_forward(FILE *fp, int_t start, int_t end, bool ff)
 
         if (c == LF && last != CR && f.e3.CR_out)
         {
-            ++page.size;
+            ++size;
         }
 
-        ++page.size;
+        ++size;
 
         last = c;
     }
 
     if (ff)                             // Add a form feed if necessary
     {
-        ++page.size;
+        ++size;
     }
 
     // Second pass - fill page and then output it
 
-    page.addr = alloc_mem((uint_t)page.size); // Allocate memory for page
+    char *addr = alloc_mem(size);       // Allocate memory for page
+    char *p    = addr;
 
-    char *p = page.addr;
+    last = NUL;                         // Start the scan over again
 
-    for (int i = start; i < end; ++i)
+    for (int_t i = start; i < end; ++i)
     {
         int c = read_edit(i);
 
@@ -99,6 +100,8 @@ bool page_forward(FILE *fp, int_t start, int_t end, bool ff)
         }
 
         *p++ = (char)c;
+
+        last = c;
     }
 
     if (ff)                             // Add a form feed if necessary
@@ -106,9 +109,11 @@ bool page_forward(FILE *fp, int_t start, int_t end, bool ff)
         *p++ = FF;
     }
 
-    assert((uint)(p - page.addr) == page.size); // Verify no. of output bytes
+    assert((uint_t)(p - addr) == size);  // Verify no. of output bytes
 
-    fwrite(page.addr, (size_t)page.size, 1uL, fp);
+    fwrite(addr, (size_t)size, 1uL, fp);
 
-    free_mem(&page.addr);
+    free_mem(&addr);
+
+    return false;                       // Say we have no buffer data
 }
