@@ -52,7 +52,7 @@
 ///  @var    qtable
 ///  @brief  Table to convert a Q-register name to the corresponding index.
 
-static char qtable[UCHAR_MAX] =
+static char qtable[UCHAR_MAX + 1] =
 {
     ['0'] = 1 + 0,                  //lint !e835
     ['1'] = 1 + 1,
