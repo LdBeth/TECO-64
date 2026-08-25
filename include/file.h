@@ -96,6 +96,8 @@ extern void rename_output(struct ofile *ofile);
 
 extern void set_last(const char *name);
 
+extern void reset_wild(void);
+
 extern bool set_wild(const char *filename);
 
 extern void write_memory(const char *file);
