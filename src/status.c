@@ -41,11 +41,13 @@
 
 #if     INT_T == 64
 
-#define FMT     "%ld"               ///< 64-bit format for snprintf()
+#define FMT     "%ld"               ///< 64-bit format for an int_t
+#define UFMT    "%zu"               ///< 64-bit format for a uint_t
 
 #else
 
-#define FMT     "%d"                ///< 32-bit format for snprintf()
+#define FMT     "%d"                ///< 32-bit format for an int_t
+#define UFMT    "%u"                ///< 32-bit format for a uint_t
 
 #endif
 
@@ -92,7 +94,7 @@ static void print_status(int maxline)
             chr = table_8bit[t->c & 0x7f];
         }
 
-        snprintf(buf, sizeof(buf), FMT "=%s", t->c, chr);
+        snprintf(buf, sizeof(buf), "%d=%s", t->c, chr);
     }
 
     status_line(row++, "character", buf);
@@ -124,11 +126,11 @@ static void print_status(int maxline)
             ++line;
         }
 
-        snprintf(buf, sizeof(buf), FMT "/" FMT, line, nlines);
+        snprintf(buf, sizeof(buf), "%d/%d", line, nlines);
     }
     else
     {
-        snprintf(buf, sizeof(buf), "EOF/" FMT, nlines);
+        snprintf(buf, sizeof(buf), "EOF/%d", nlines);
     }
 
     status_line(row++, "line", buf);
@@ -136,20 +138,20 @@ static void print_status(int maxline)
 
     // Output current position in line and length of line
 
-    snprintf(buf, sizeof(buf), FMT "/" FMT, t->pos, t->len);
+    snprintf(buf, sizeof(buf), "%d/%d", t->pos, t->len);
 
     status_line(row++, "offset", buf);
     check_line(row, maxline);
 
     // Output current column and maximum allowed column
 
-    snprintf(buf, sizeof(buf), FMT "/" FMT, d.col, w.maxline);
+    snprintf(buf, sizeof(buf), "%d/%d", d.col, w.maxline);
     status_line(row++, "column", buf);
     check_line(row, maxline);
 
     // Output page count
 
-    snprintf(buf, sizeof(buf), FMT, page_count());
+    snprintf(buf, sizeof(buf), "%u", page_count());
     status_line(row++, "page", buf);
     check_line(row, maxline);
 
@@ -176,7 +178,7 @@ static void print_status(int maxline)
 
     // Output memory size
 
-    snprintf(buf, sizeof(buf), FMT " %s", memsize, memtype);
+    snprintf(buf, sizeof(buf), UFMT " %s", memsize, memtype);
     status_line(row++, "memory", buf);
     check_line(row, maxline);
 }
